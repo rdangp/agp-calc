@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Deposito, Investasi, BEP, dan Biaya Bensin</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --dark: #020617;
+      --dark-soft: #1e293b;
+      --blue-bg: #eff6ff;
+      --blue-text: #1e3a8a;
+      --green-bg: #ecfdf5;
+      --green-text: #065f46;
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--dark), var(--dark-soft));
+      color: white;
+      border-radius: 28px;
+      padding: 34px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 850px;
+      font-size: clamp(30px, 5vw, 52px);
+      line-height: 1.05;
+      letter-spacing: -1.5px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 18px 0 0;
+      color: #cbd5e1;
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 3px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      background: var(--dark);
+      color: white;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      font-size: 22px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.4px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .form-grid-3,
+    .form-grid-4,
+    .form-grid-5,
+    .result-grid-3,
+    .result-grid-4,
+    .formula-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .form-grid-3,
+    .result-grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .form-grid-4,
+    .result-grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .form-grid-5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .formula-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    label span {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .input-wrap {
+      display: flex;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: white;
+    }
+
+    input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      padding: 13px 14px;
+      font-size: 14px;
+    }
+
+    .suffix {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .results {
+      margin-top: 18px;
+    }
+
+    .result-card {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      background: white;
+    }
+
+    .result-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    .result-value {
+      font-size: 25px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      word-break: break-word;
+    }
+
+    .result-desc {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .advice {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 15px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      border: 1px solid transparent;
+    }
+
+    .advice.success {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: #bbf7d0;
+    }
+
+    .advice.warning {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: #fde68a;
+    }
+
+    .advice.info {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border-color: #bfdbfe;
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+      background: white;
+      color: #334155;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .formula-section {
+      background: var(--dark);
+      color: white;
+    }
+
+    .formula-box {
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 16px;
+      color: #e2e8f0;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .form-grid-4,
+      .form-grid-5,
+      .result-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 760px) {
+      main {
+        width: min(100% - 20px, 1120px);
+        padding: 18px 0;
+      }
+
+      .hero,
+      .card {
+        border-radius: 22px;
+        padding: 20px;
+      }
+
+      .form-grid-3,
+      .form-grid-4,
+      .form-grid-5,
+      .result-grid-3,
+      .result-grid-4,
+      .formula-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div class="badge">🧮 Web Based Financial & Business Calculator</div>
+      <h1>Aplikasi Kalkulator Deposito, Investasi, BEP, dan Biaya Bensin</h1>
+      <p>
+        Aplikasi HTML ini membantu melakukan simulasi finansial sederhana untuk kebutuhan personal finance,
+        perencanaan bisnis, dan estimasi biaya perjalanan kendaraan.
+      </p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">🏦</div>
+          <div>
+            <h2>Kalkulator Deposito</h2>
+            <p class="subtitle">Menghitung total investasi deposito setelah pajak bunga 20%.</p>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <label>
+            <span>Nominal deposito</span>
+            <div class="input-wrap"><input id="depositPrincipal" type="number" min="0" value="10000000"><div class="suffix">Rp</div></div>
+          </label>
+          <label>
+            <span>Tenor</span>
+            <div class="input-wrap"><input id="depositTenor" type="number" min="0" value="12"><div class="suffix">bulan</div></div>
+          </label>
+          <label>
+            <span>Bunga per tahun</span>
+            <div class="input-wrap"><input id="depositRate" type="number" min="0" value="5"><div class="suffix">%</div></div>
+          </label>
+        </div>
+
+        <div class="results result-grid-3">
+          <div class="result-card">
+            <div class="result-title">📈 Total akhir</div>
+            <div id="depositTotal" class="result-value">Rp0</div>
+            <p class="result-desc">Nominal awal + bunga bersih.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">🧮 Bunga bersih</div>
+            <div id="depositNetInterest" class="result-value">Rp0</div>
+            <p id="depositTax" class="result-desc">Pajak bunga: Rp0.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">📊 Setara per bulan</div>
+            <div id="depositMonthly" class="result-value">Rp0</div>
+            <p class="result-desc">Estimasi rata-rata bunga bersih bulanan.</p>
+          </div>
+        </div>
+
+        <div id="depositAdvice" class="advice success">
+          <div>💡</div>
+          <div><strong>Saran:</strong> bandingkan bunga deposito dengan inflasi dan kebutuhan likuiditas.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">📊</div>
+          <div>
+            <h2>Estimasi Investasi Jangka Panjang</h2>
+            <p class="subtitle">Menghitung nilai masa depan dari tabungan rutin bulanan dengan bunga majemuk.</p>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <label>
+            <span>Tabungan per bulan</span>
+            <div class="input-wrap"><input id="longMonthly" type="number" min="0" value="1000000"><div class="suffix">Rp</div></div>
+          </label>
+          <label>
+            <span>Estimasi bunga per tahun</span>
+            <div class="input-wrap"><input id="longRate" type="number" min="0" value="8"><div class="suffix">%</div></div>
+          </label>
+          <label>
+            <span>Tenor investasi</span>
+            <div class="input-wrap"><input id="longYears" type="number" min="0" value="10"><div class="suffix">tahun</div></div>
+          </label>
+        </div>
+
+        <div class="results result-grid-3">
+          <div class="result-card">
+            <div class="result-title">📈 Estimasi nilai akhir</div>
+            <div id="longFutureValue" class="result-value">Rp0</div>
+            <p class="result-desc">Akumulasi tabungan + hasil bunga majemuk.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">🧮 Total setoran</div>
+            <div id="longContribution" class="result-value">Rp0</div>
+            <p class="result-desc">Jumlah dana yang disetor selama tenor.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">📊 Estimasi keuntungan</div>
+            <div id="longGain" class="result-value">Rp0</div>
+            <p class="result-desc">Selisih nilai akhir dan total setoran.</p>
+          </div>
+        </div>
+
+        <div id="longAdvice" class="advice success">
+          <div>💡</div>
+          <div><strong>Saran:</strong> semakin panjang tenor, efek bunga majemuk semakin kuat.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">🏪</div>
+          <div>
+            <h2>Kalkulator BEP Bisnis</h2>
+            <p class="subtitle">Menghitung titik impas dan estimasi waktu balik modal berdasarkan target penjualan bulanan.</p>
+          </div>
+        </div>
+
+        <div class="form-grid-5">
+          <label>
+            <span>Modal awal</span>
+            <div class="input-wrap"><input id="bepCapital" type="number" min="0" value="50000000"><div class="suffix">Rp</div></div>
+          </label>
+          <label>
+            <span>Harga jual per unit</span>
+            <div class="input-wrap"><input id="bepSellingPrice" type="number" min="0" value="50000"><div class="suffix">Rp</div></div>
+          </label>
+          <label>
+            <span>Profit per unit</span>
+            <div class="input-wrap"><input id="bepProfit" type="number" min="0" value="15000"><div class="suffix">Rp</div></div>
+          </label>
+          <label>
+            <span>Expenses/biaya tambahan</span>
+            <div class="input-wrap"><input id="bepExpenses" type="number" min="0" value="5000000"><div class="suffix">Rp</div></div>
+          </label>
+          <label>
+            <span>Target penjualan per bulan</span>
+            <div class="input-wrap"><input id="bepMonthlySales" type="number" min="0" value="500"><div class="suffix">unit</div></div>
+          </label>
+        </div>
+
+        <div class="results result-grid-4">
+          <div class="result-card">
+            <div class="result-title">🧮 BEP unit</div>
+            <div id="bepUnits" class="result-value">0 unit</div>
+            <p class="result-desc">Jumlah unit yang perlu dijual untuk balik modal.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">📈 BEP omzet</div>
+            <div id="bepRevenue" class="result-value">Rp0</div>
+            <p class="result-desc">Perkiraan omzet saat mencapai titik impas.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">📊 Margin profit</div>
+            <div id="bepMargin" class="result-value">0%</div>
+            <p class="result-desc">Profit per unit dibanding harga jual.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">🏦 Estimasi balik modal</div>
+            <div id="bepBreakEvenTime" class="result-value">0 tahun 0 bulan</div>
+            <p id="bepBreakEvenDesc" class="result-desc">Berdasarkan target 0 unit per bulan.</p>
+          </div>
+        </div>
+
+        <div id="bepAdvice" class="advice success">
+          <div>💡</div>
+          <div><strong>Saran:</strong> jika estimasi balik modal terlalu lama, naikkan target penjualan bulanan atau tekan biaya tetap.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">⛽</div>
+          <div>
+            <h2>Kalkulator Cost Pemakaian Bensin</h2>
+            <p class="subtitle">Menghitung kebutuhan liter bensin, total biaya, dan biaya per kilometer.</p>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <button id="modeKmpl" class="active" type="button">km/liter</button>
+          <button id="modeL100" type="button">liter/100 km</button>
+        </div>
+
+        <div class="form-grid-3">
+          <label>
+            <span id="fuelEfficiencyLabel">Fuel efficiency</span>
+            <div class="input-wrap"><input id="fuelEfficiency" type="number" min="0" value="12"><div id="fuelEfficiencySuffix" class="suffix">km/l</div></div>
+          </label>
+          <label>
+            <span>Jarak tempuh</span>
+            <div class="input-wrap"><input id="fuelDistance" type="number" min="0" value="100"><div class="suffix">km</div></div>
+          </label>
+          <label>
+            <span>Harga bensin per liter</span>
+            <div class="input-wrap"><input id="fuelPrice" type="number" min="0" value="10000"><div class="suffix">Rp</div></div>
+          </label>
+        </div>
+
+        <div class="results result-grid-3">
+          <div class="result-card">
+            <div class="result-title">⛽ Total biaya bensin</div>
+            <div id="fuelTotalCost" class="result-value">Rp0</div>
+            <p class="result-desc">Estimasi biaya untuk jarak tempuh tersebut.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">🧮 Kebutuhan bensin</div>
+            <div id="fuelLiters" class="result-value">0 liter</div>
+            <p class="result-desc">Estimasi liter yang dibutuhkan.</p>
+          </div>
+          <div class="result-card">
+            <div class="result-title">📊 Biaya per km</div>
+            <div id="fuelCostPerKm" class="result-value">Rp0</div>
+            <p class="result-desc">Rata-rata biaya bahan bakar per kilometer.</p>
+          </div>
+        </div>
+
+        <div id="fuelAdvice" class="advice success">
+          <div>💡</div>
+          <div><strong>Saran:</strong> biaya bensin dapat ditekan dengan servis rutin, menjaga tekanan ban, dan memilih rute yang lancar.</div>
+        </div>
+      </section>
+
+      <section class="card formula-section">
+        <h2>Rumus yang Digunakan</h2>
+        <div class="formula-grid" style="margin-top: 14px;">
+          <div class="formula-box">
+            <strong>Deposito:</strong><br>
+            Bunga kotor = nominal × bunga tahunan × tenor/12.<br>
+            Pajak = bunga kotor × 20%. Total akhir = nominal + bunga bersih.
+          </div>
+          <div class="formula-box">
+            <strong>Investasi jangka panjang:</strong><br>
+            FV = setoran bulanan × (((1 + bunga bulanan)^jumlah bulan − 1) / bunga bulanan).
+          </div>
+          <div class="formula-box">
+            <strong>BEP:</strong><br>
+            BEP unit = (modal + expenses) / profit per unit.<br>
+            Estimasi bulan balik modal = BEP unit / target penjualan per bulan.
+          </div>
+          <div class="formula-box">
+            <strong>Bensin:</strong><br>
+            Mode km/l: liter = jarak / efisiensi.<br>
+            Mode l/100 km: liter = jarak × konsumsi / 100.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const TAX_RATE_DEPOSIT = 0.2;
+    let fuelMode = "kmpl";
+
+    function toNumber(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function nonNegative(value) {
+      return Math.max(0, toNumber(value));
+    }
+
+    function formatRupiah(value) {
+      const number = Number.isFinite(value) ? value : 0;
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(number);
+    }
+
+    function formatNumber(value, digits = 2) {
+      const number = Number.isFinite(value) ? value : 0;
+      return new Intl.NumberFormat("id-ID", {
+        maximumFractionDigits: digits
+      }).format(number);
+    }
+
+    function calculateDeposit(principal, tenorMonths, annualRatePercent) {
+      const p = nonNegative(principal);
+      const months = nonNegative(tenorMonths);
+      const annualRate = nonNegative(annualRatePercent) / 100;
+      const grossInterest = p * annualRate * (months / 12);
+      const tax = grossInterest * TAX_RATE_DEPOSIT;
+      const netInterest = grossInterest - tax;
+      const total = p + netInterest;
+      const monthlyEquivalent = months > 0 ? netInterest / months : 0;
+      return { p, months, annualRate, grossInterest, tax, netInterest, total, monthlyEquivalent };
+    }
+
+    function calculateLongTermInvestment(monthlySaving, annualRatePercent, years) {
+      const monthly = nonNegative(monthlySaving);
+      const annualRate = nonNegative(annualRatePercent) / 100;
+      const investmentYears = nonNegative(years);
+      const months = investmentYears * 12;
+      const monthlyRate = annualRate / 12;
+      const futureValue = monthlyRate > 0
+        ? monthly * (((1 + monthlyRate) ** months - 1) / monthlyRate)
+        : monthly * months;
+      const totalContribution = monthly * months;
+      const gain = futureValue - totalContribution;
+      return { monthly, annualRate, investmentYears, months, monthlyRate, futureValue, totalContribution, gain };
+    }
+
+    function calculateBEP(capital, sellingPrice, profitPerUnit, expenses, monthlySalesUnits) {
+      const modal = nonNegative(capital);
+      const price = nonNegative(sellingPrice);
+      const profit = nonNegative(profitPerUnit);
+      const cost = nonNegative(expenses);
+      const unitsPerMonth = nonNegative(monthlySalesUnits);
+      const fixedCost = modal + cost;
+      const bepUnits = profit > 0 ? fixedCost / profit : 0;
+      const bepRevenue = bepUnits * price;
+      const marginPercent = price > 0 ? (profit / price) * 100 : 0;
+      const monthsToBreakEven = unitsPerMonth > 0 ? bepUnits / unitsPerMonth : 0;
+      const roundedMonthsToBreakEven = monthsToBreakEven > 0 ? Math.ceil(monthsToBreakEven) : 0;
+      const yearsToBreakEven = Math.floor(roundedMonthsToBreakEven / 12);
+      const remainingMonthsToBreakEven = roundedMonthsToBreakEven % 12;
+      return {
+        modal,
+        price,
+        profit,
+        cost,
+        unitsPerMonth,
+        fixedCost,
+        bepUnits,
+        bepRevenue,
+        marginPercent,
+        monthsToBreakEven,
+        roundedMonthsToBreakEven,
+        yearsToBreakEven,
+        remainingMonthsToBreakEven
+      };
+    }
+
+    function calculateFuelCost(mode, efficiency, distance, fuelCost) {
+      const eff = nonNegative(efficiency);
+      const dist = nonNegative(distance);
+      const price = nonNegative(fuelCost);
+      const liters = mode === "kmpl" ? (eff > 0 ? dist / eff : 0) : (dist * eff) / 100;
+      const totalCost = liters * price;
+      const costPerKm = dist > 0 ? totalCost / dist : 0;
+      return { eff, dist, price, liters, totalCost, costPerKm };
+    }
+
+    function setAdvice(elementId, type, html) {
+      const element = document.getElementById(elementId);
+      element.className = "advice " + type;
+      element.innerHTML = `<div>💡</div><div>${html}</div>`;
+    }
+
+    function updateDeposit() {
+      const result = calculateDeposit(
+        document.getElementById("depositPrincipal").value,
+        document.getElementById("depositTenor").value,
+        document.getElementById("depositRate").value
+      );
+
+      document.getElementById("depositTotal").textContent = formatRupiah(result.total);
+      document.getElementById("depositNetInterest").textContent = formatRupiah(result.netInterest);
+      document.getElementById("depositTax").textContent = "Pajak bunga: " + formatRupiah(result.tax) + ".";
+      document.getElementById("depositMonthly").textContent = formatRupiah(result.monthlyEquivalent);
+
+      if (result.annualRate < 0.04) {
+        setAdvice("depositAdvice", "warning", "<strong>Saran:</strong> bunga deposito relatif rendah. Bandingkan dengan inflasi dan pertimbangkan alternatif lain untuk tujuan jangka panjang.");
+      } else {
+        setAdvice("depositAdvice", "success", "<strong>Saran:</strong> deposito cocok untuk dana aman jangka pendek-menengah. Tetap bandingkan bunga dengan inflasi dan kebutuhan likuiditas.");
+      }
+    }
+
+    function updateLongTermInvestment() {
+      const result = calculateLongTermInvestment(
+        document.getElementById("longMonthly").value,
+        document.getElementById("longRate").value,
+        document.getElementById("longYears").value
+      );
+
+      document.getElementById("longFutureValue").textContent = formatRupiah(result.futureValue);
+      document.getElementById("longContribution").textContent = formatRupiah(result.totalContribution);
+      document.getElementById("longGain").textContent = formatRupiah(result.gain);
+
+      if (result.investmentYears < 5) {
+        setAdvice("longAdvice", "warning", "<strong>Saran:</strong> tenor masih pendek, sehingga efek bunga majemuk belum maksimal. Untuk target besar, pertimbangkan tenor lebih panjang atau setoran lebih tinggi.");
+      } else {
+        setAdvice("longAdvice", "success", "<strong>Saran:</strong> semakin panjang tenor, efek bunga majemuk semakin kuat. Gunakan asumsi bunga yang realistis agar proyeksi tidak terlalu optimistis.");
+      }
+    }
+
+    function updateBEP() {
+      const result = calculateBEP(
+        document.getElementById("bepCapital").value,
+        document.getElementById("bepSellingPrice").value,
+        document.getElementById("bepProfit").value,
+        document.getElementById("bepExpenses").value,
+        document.getElementById("bepMonthlySales").value
+      );
+
+      const breakEvenText = result.roundedMonthsToBreakEven > 0
+        ? `${result.yearsToBreakEven} tahun ${result.remainingMonthsToBreakEven} bulan`
+        : "Belum bisa dihitung";
+
+      document.getElementById("bepUnits").textContent = formatNumber(result.bepUnits, 0) + " unit";
+      document.getElementById("bepRevenue").textContent = formatRupiah(result.bepRevenue);
+      document.getElementById("bepMargin").textContent = formatNumber(result.marginPercent) + "%";
+      document.getElementById("bepBreakEvenTime").textContent = breakEvenText;
+      document.getElementById("bepBreakEvenDesc").textContent = "Berdasarkan target " + formatNumber(result.unitsPerMonth, 0) + " unit per bulan.";
+
+      if (result.marginPercent < 20 || result.roundedMonthsToBreakEven > 24) {
+        setAdvice("bepAdvice", "warning", "<strong>Saran:</strong> jika estimasi balik modal terlalu lama, naikkan target penjualan bulanan, tingkatkan margin, tekan biaya tetap, atau buat paket bundling agar penjualan lebih cepat.");
+      } else {
+        setAdvice("bepAdvice", "success", "<strong>Saran:</strong> estimasi bisnis cukup sehat. Tetap pantau biaya operasional, stok, dan realisasi penjualan bulanan agar target balik modal tercapai.");
+      }
+    }
+
+    function updateFuelCost() {
+      const result = calculateFuelCost(
+        fuelMode,
+        document.getElementById("fuelEfficiency").value,
+        document.getElementById("fuelDistance").value,
+        document.getElementById("fuelPrice").value
+      );
+
+      document.getElementById("fuelTotalCost").textContent = formatRupiah(result.totalCost);
+      document.getElementById("fuelLiters").textContent = formatNumber(result.liters) + " liter";
+      document.getElementById("fuelCostPerKm").textContent = formatRupiah(result.costPerKm);
+
+      if (result.costPerKm > 1000) {
+        setAdvice("fuelAdvice", "warning", "<strong>Saran:</strong> biaya per km cukup tinggi. Cek tekanan ban, servis kendaraan, hindari akselerasi mendadak, dan pilih rute yang lebih lancar.");
+      } else {
+        setAdvice("fuelAdvice", "success", "<strong>Saran:</strong> efisiensi biaya cukup baik. Tetap lakukan servis rutin dan pertahankan gaya berkendara stabil.");
+      }
+    }
+
+    function updateAll() {
+      updateDeposit();
+      updateLongTermInvestment();
+      updateBEP();
+      updateFuelCost();
+    }
+
+    function runTests() {
+      const nearlyEqual = (actual, expected, tolerance = 0.01) => Math.abs(actual - expected) <= tolerance;
+
+      const deposit = calculateDeposit(10000000, 12, 5);
+      console.assert(nearlyEqual(deposit.grossInterest, 500000), "Deposit test: bunga kotor harus 500.000");
+      console.assert(nearlyEqual(deposit.tax, 100000), "Deposit test: pajak harus 100.000");
+      console.assert(nearlyEqual(deposit.total, 10400000), "Deposit test: total akhir harus 10.400.000");
+
+      const longZeroRate = calculateLongTermInvestment(1000000, 0, 2);
+      console.assert(nearlyEqual(longZeroRate.futureValue, 24000000), "Investasi test: bunga 0% harus sama dengan total setoran");
+
+      const bep = calculateBEP(50000000, 50000, 15000, 5000000, 500);
+      console.assert(nearlyEqual(bep.bepUnits, 3666.6666667), "BEP test: unit BEP harus sekitar 3666,67");
+      console.assert(nearlyEqual(bep.marginPercent, 30), "BEP test: margin profit harus 30%");
+      console.assert(bep.roundedMonthsToBreakEven === 8, "BEP test: estimasi balik modal harus 8 bulan");
+
+      const fuelKmpl = calculateFuelCost("kmpl", 10, 100, 10000);
+      console.assert(nearlyEqual(fuelKmpl.liters, 10), "Fuel test km/l: liter harus 10");
+      console.assert(nearlyEqual(fuelKmpl.totalCost, 100000), "Fuel test km/l: total biaya harus 100.000");
+
+      const fuelL100 = calculateFuelCost("l100", 8, 100, 10000);
+      console.assert(nearlyEqual(fuelL100.liters, 8), "Fuel test l/100 km: liter harus 8");
+    }
+
+    document.querySelectorAll("input").forEach((input) => {
+      input.addEventListener("input", updateAll);
+    });
+
+    document.getElementById("modeKmpl").addEventListener("click", () => {
+      fuelMode = "kmpl";
+      document.getElementById("modeKmpl").classList.add("active");
+      document.getElementById("modeL100").classList.remove("active");
+      document.getElementById("fuelEfficiencyLabel").textContent = "Fuel efficiency";
+      document.getElementById("fuelEfficiencySuffix").textContent = "km/l";
+      updateFuelCost();
+    });
+
+    document.getElementById("modeL100").addEventListener("click", () => {
+      fuelMode = "l100";
+      document.getElementById("modeL100").classList.add("active");
+      document.getElementById("modeKmpl").classList.remove("active");
+      document.getElementById("fuelEfficiencyLabel").textContent = "Konsumsi BBM";
+      document.getElementById("fuelEfficiencySuffix").textContent = "l/100 km";
+      updateFuelCost();
+    });
+
+    runTests();
+    updateAll();
+  </script>
+</body>
+</html>
