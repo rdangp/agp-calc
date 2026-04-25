@@ -80,6 +80,71 @@
       gap: 18px;
     }
 
+    .calculator-selector {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 3px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .selector-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #334155;
+    }
+
+    .selector-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .selector-btn {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      background: white;
+      color: #334155;
+      text-align: left;
+      font-weight: 900;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .selector-btn small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .selector-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+
+    .selector-btn.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+
+    .selector-btn.active small {
+      color: #cbd5e1;
+    }
+
+    .calculator-panel {
+      display: none;
+    }
+
+    .calculator-panel.active {
+      display: block;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -324,7 +389,8 @@
     @media (max-width: 980px) {
       .form-grid-4,
       .form-grid-5,
-      .result-grid-4 {
+      .result-grid-4,
+      .selector-buttons {
         grid-template-columns: repeat(2, 1fr);
       }
     }
@@ -346,7 +412,8 @@
       .form-grid-5,
       .result-grid-3,
       .result-grid-4,
-      .formula-grid {
+      .formula-grid,
+      .selector-buttons {
         grid-template-columns: 1fr;
       }
     }
@@ -356,14 +423,36 @@
   <main>
     <section class="hero">
       <div class="badge">🧮 Financial & Business Calculator</div>
-      <h1>AGP Calc</h1>
+      <h1>AGP Advance Calc</h1>
       <p>
-        
+       
       </p>
     </section>
 
+    <section class="calculator-selector">
+      <p class="selector-title">Pilih jenis perhitungan:</p>
+      <div class="selector-buttons">
+        <button class="selector-btn active" type="button" data-target="depositPanel">
+          🏦 Deposito
+          <small>Total akhir deposito setelah pajak bunga 20%.</small>
+        </button>
+        <button class="selector-btn" type="button" data-target="longTermPanel">
+          📊 Investasi Jangka Panjang
+          <small>Estimasi tabungan rutin dengan bunga majemuk.</small>
+        </button>
+        <button class="selector-btn" type="button" data-target="bepPanel">
+          🏪 BEP Bisnis
+          <small>Titik impas dan estimasi balik modal.</small>
+        </button>
+        <button class="selector-btn" type="button" data-target="fuelPanel">
+          ⛽ Biaya Bensin
+          <small>Kebutuhan liter BBM dan biaya perjalanan.</small>
+        </button>
+      </div>
+    </section>
+
     <div class="grid">
-      <section class="card">
+      <section id="depositPanel" class="card calculator-panel active">
         <div class="card-header">
           <div class="icon-box">🏦</div>
           <div>
@@ -411,7 +500,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section id="longTermPanel" class="card calculator-panel">
         <div class="card-header">
           <div class="icon-box">📊</div>
           <div>
@@ -459,7 +548,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section id="bepPanel" class="card calculator-panel">
         <div class="card-header">
           <div class="icon-box">🏪</div>
           <div>
@@ -520,7 +609,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section id="fuelPanel" class="card calculator-panel">
         <div class="card-header">
           <div class="icon-box">⛽</div>
           <div>
@@ -579,21 +668,21 @@
       <section class="card formula-section">
         <h2>Rumus yang Digunakan</h2>
         <div class="formula-grid" style="margin-top: 14px;">
-          <div class="formula-box">
+          <div id="depositFormula" class="formula-box active-formula">
             <strong>Deposito:</strong><br>
             Bunga kotor = nominal × bunga tahunan × tenor/12.<br>
             Pajak = bunga kotor × 20%. Total akhir = nominal + bunga bersih.
           </div>
-          <div class="formula-box">
+          <div id="longTermFormula" class="formula-box" style="display:none;">
             <strong>Investasi jangka panjang:</strong><br>
             FV = setoran bulanan × (((1 + bunga bulanan)^jumlah bulan − 1) / bunga bulanan).
           </div>
-          <div class="formula-box">
+          <div id="bepFormula" class="formula-box" style="display:none;">
             <strong>BEP:</strong><br>
             BEP unit = (modal + expenses) / profit per unit.<br>
             Estimasi bulan balik modal = BEP unit / target penjualan per bulan.
           </div>
-          <div class="formula-box">
+          <div id="fuelFormula" class="formula-box" style="display:none;">
             <strong>Bensin:</strong><br>
             Mode km/l: liter = jarak / efisiensi.<br>
             Mode l/100 km: liter = jarak × konsumsi / 100.
@@ -794,6 +883,27 @@
       updateFuelCost();
     }
 
+    function showCalculator(targetId) {
+      document.querySelectorAll(".calculator-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === targetId);
+      });
+
+      document.querySelectorAll(".selector-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.target === targetId);
+      });
+
+      const formulaMap = {
+        depositPanel: "depositFormula",
+        longTermPanel: "longTermFormula",
+        bepPanel: "bepFormula",
+        fuelPanel: "fuelFormula"
+      };
+
+      document.querySelectorAll(".formula-box").forEach((formula) => {
+        formula.style.display = formula.id === formulaMap[targetId] ? "block" : "none";
+      });
+    }
+
     function runTests() {
       const nearlyEqual = (actual, expected, tolerance = 0.01) => Math.abs(actual - expected) <= tolerance;
 
@@ -820,6 +930,12 @@
 
     document.querySelectorAll("input").forEach((input) => {
       input.addEventListener("input", updateAll);
+    });
+
+    document.querySelectorAll(".selector-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        showCalculator(button.dataset.target);
+      });
     });
 
     document.getElementById("modeKmpl").addEventListener("click", () => {
